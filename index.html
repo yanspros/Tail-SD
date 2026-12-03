@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Audio Samples — Tail-Focused Self-Distillation (ICASSP 2027 #8272)</title>
+  <style>
+    :root {
+      --bg: #f8f7f4;
+      --surface: #ffffff;
+      --surface-alt: #f3f1ec;
+      --ink: #17191c;
+      --muted: #525866;
+      --border: #e2dfd7;
+      --accent: #1d3557;
+      --sc-fg: #06603b;
+      --sc-bg: #e7f6ee;
+      --hc-fg: #a61d14;
+      --hc-bg: #fdeceb;
+      --fail-fg: #9a3e07;
+      --fail-bg: #fef3e6;
+      --mark-bg: #fff2cc;
+      --mark-border: #d99b26;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 36px 20px 64px;
+    }
+    header.paper-header {
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 22px;
+      margin-bottom: 26px;
+    }
+    .kicker {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(22px, 2.8vw, 31px);
+      line-height: 1.25;
+      color: #0f172a;
+      font-weight: 700;
+    }
+    .lead {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      max-width: 900px;
+    }
+    .context-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .context-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px 16px;
+    }
+    .context-box h2 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+    }
+    table.mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+    table.mini-table th, table.mini-table td {
+      padding: 5px 6px;
+      border-bottom: 1px solid #ece9e1;
+      text-align: right;
+    }
+    table.mini-table th:first-child, table.mini-table td:first-child {
+      text-align: left;
+    }
+    table.mini-table th {
+      color: var(--muted);
+      font-weight: 600;
+    }
+    table.mini-table tr.row-ours td {
+      font-weight: 700;
+      background: #f4f8f5;
+    }
+    .scope-note {
+      background: var(--surface-alt);
+      border-left: 3px solid var(--accent);
+      padding: 10px 14px;
+      font-size: 13.5px;
+      color: #363b45;
+      margin-bottom: 24px;
+      border-radius: 0 4px 4px 0;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .filter-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .filter-btn:hover {
+      border-color: var(--accent);
+    }
+    .filter-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .tip-inline {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .sample-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+    }
+    .sample-card.hidden {
+      display: none;
+    }
+    .sample-head {
+      margin-bottom: 12px;
+    }
+    .sample-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .sample-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent);
+      background: #eaf0f7;
+      padding: 2px 7px;
+      border-radius: 3px;
+    }
+    .sample-card h3 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 18px;
+      color: #0f172a;
+    }
+    .meta-pill {
+      font-size: 12.5px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .sample-note {
+      margin: 5px 0 0;
+      font-size: 13.5px;
+      color: #374151;
+    }
+    .transcript-box {
+      background: #fbfaf7;
+      border: 1px solid #ece8df;
+      border-radius: 4px;
+      padding: 11px 14px;
+      margin-bottom: 14px;
+    }
+    .transcript-label {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    .legend-hint {
+      text-transform: none;
+      letter-spacing: 0;
+      font-weight: 400;
+    }
+    .transcript-text {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: #1f2937;
+    }
+    .cutoff-marker {
+      display: inline-block;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--hc-fg);
+      background: var(--hc-bg);
+      padding: 1px 6px;
+      border-radius: 3px;
+      vertical-align: middle;
+      margin: 0 2px;
+    }
+    mark.dropped-tail {
+      background: var(--mark-bg);
+      border-bottom: 1.5px solid var(--mark-border);
+      color: inherit;
+      padding: 0 2px;
+    }
+    .arms-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 860px) {
+      .arms-grid { grid-template-columns: 1fr; }
+    }
+    .arm-col {
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 12px;
+      background: #fcfcfb;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .arm-col.arm-ours {
+      border-color: #9ec9b3;
+      background: #f6fbf8;
+    }
+    .arm-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .arm-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #111827;
+    }
+    .arm-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 3px;
+      white-space: nowrap;
+    }
+    .badge-sc { color: var(--sc-fg); background: var(--sc-bg); }
+    .badge-hc { color: var(--hc-fg); background: var(--hc-bg); }
+    .badge-fail { color: var(--fail-fg); background: var(--fail-bg); }
+    .dur-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dur-bar-track {
+      flex: 1;
+      height: 6px;
+      background: #e9e6de;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .dur-bar-fill {
+      height: 100%;
+      border-radius: 3px;
+    }
+    .badge-sc-bar { background: #198754; }
+    .badge-hc-bar { background: #c93b2b; }
+    .badge-fail-bar { background: #d97706; }
+    .dur-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: var(--muted);
+      min-width: 44px;
+      text-align: right;
+    }
+    audio {
+      width: 100%;
+      height: 36px;
+    }
+    .arm-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .jump-btn {
+      border: 1px solid #cfd4dc;
+      background: #ffffff;
+      color: var(--accent);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+    .jump-btn:hover {
+      background: #eef3f9;
+      border-color: var(--accent);
+    }
+    .metrics-inline {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+    }
+    footer {
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="paper-header">
+      <div class="kicker">ICASSP 2027 · Paper #8272 · Supplementary Audio Samples</div>
+      <h1>Tail-Focused Self-Distillation: Supervision Placement for Improving Completion in Autoregressive Text-to-Speech</h1>
+      <p class="lead">
+        Side-by-side single-shot long-form English synthesis on Fun-CosyVoice3-0.5B (held-out Table I evaluation panel, identical reference text, prompt, and random seed across arms).
+        Compare unadapted <strong>Base</strong>, dense <strong>Full-SD</strong> (100% CE labels), and <strong>Tail-SD</strong> (25.9% fixed-terminal CE labels, unchanged AR decoding).
+      </p>
+    </header>
+
+    <section class="context-grid" aria-label="Overall benchmark context">
+      <div class="context-box">
+        <h2>Table I Summary (500 Sources × 2 Seeds)</h2>
+        <table class="mini-table">
+          <thead>
+            <tr><th>System</th><th>Active CE</th><th>SC ↑</th><th>HC ↓</th><th>WER ↓</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Base</td><td>—</td><td>57.0%</td><td>20.8%</td><td>17.64%</td></tr>
+            <tr><td>Full-SD</td><td>100.0%</td><td>67.8%</td><td>13.8%</td><td>13.54%</td></tr>
+            <tr class="row-ours"><td>Tail-SD</td><td>25.9%</td><td>68.2%</td><td>14.0%</td><td>13.44%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="context-box">
+        <h2>Table VI Blind Listening (120 Sources × 10 Listeners)</h2>
+        <table class="mini-table">
+          <thead>
+            <tr><th>System</th><th>Completion ↑</th><th>Major Err ↓</th><th>MOS (1–5) ↑</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Base</td><td>59.2% <small>(SD 17.1)</small></td><td>18.3% <small>(SD 13.6)</small></td><td>4.02</td></tr>
+            <tr><td>Full-SD</td><td>69.2%</td><td>10.8%</td><td>4.06</td></tr>
+            <tr class="row-ours"><td>Tail-SD</td><td>69.8% <small>(SD 14.2)</small></td><td>10.0% <small>(SD 9.2)</small></td><td>4.06</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="scope-note">
+      <strong>Scope note:</strong> The seven triplets below illustrate long-form premature-EOS failures on 60–119 word requests, including three examples where <em>both</em> Base and Full-SD fail while Tail-SD completes (Samples #2, #6, #7). As stated in Section 3.2 of the paper, ultra-long 160–180 word single-shot inputs remain difficult across all systems (2.0% SC on Table I).
+    </div>
+
+    <div class="toolbar">
+      <div class="filter-group" role="tablist" aria-label="Sample filters">
+        <button type="button" class="filter-btn active" data-filter="all">All 7 Triplets</button>
+        <button type="button" class="filter-btn" data-filter="full_fail">Base &amp; Full-SD Both Fail (#2, #6, #7)</button>
+        <button type="button" class="filter-btn" data-filter="long">100–119 Words (#1, #7)</button>
+        <button type="button" class="filter-btn" data-filter="zero_wer">0.00% WER (#3)</button>
+      </div>
+      <div class="tip-inline">Tip: Click <strong>↻ Last 10s</strong> on any player to jump directly to the utterance ending.</div>
+    </div>
+
+    <main id="samples">
+      
+        <article class="sample-card" data-tags="all long">
+          <div class="sample-head">
+            <div class="sample-title-row">
+              <span class="sample-num">Sample #1</span>
+              <h3>Telecom Audits</h3>
+              <span class="meta-pill">100–119 words (105w) · Seed 1</span>
+            </div>
+            <p class="sample-note">Long-form 105w · Base drops final 27 words; Full-SD &amp; Tail-SD complete</p>
+          </div>
+          <div class="transcript-box">
+            <div class="transcript-label">Reference Text <span class="legend-hint">(highlighted segment omitted by Base)</span></div>
+            <p class="transcript-text">Telecom audits can encompass every communications service that a business expends its budget on. Audits may focus on mobile phones and devices, Internet service or land line telephony, or they may encompass all three. Internal Audit: A business accounting department will generally only conduct a telecom bill review in the months that trigger a red flag due to the sudden spike in the expense of a communications service. This is usually contained to the one telecom service provider <span class="cutoff-marker" title="Approximate point where Base terminates prematurely">▼ Base stops ~27 words early</span> <mark class="dropped-tail">who triggered the red flag and the rest of the invoices are left unexamined because they fall within the considered norm of a small monthly cost increase.</mark></p>
+          </div>
+          <div class="arms-grid">
+            
+            <div class="arm-col">
+              <div class="arm-head">
+                <div>
+                  <div class="arm-title">Base</div>
+                  <div class="arm-sub">Unadapted pretrained AR-TTS</div>
+                </div>
+                <span class="badge badge-hc">Premature EOS (HC)</span>
+              </div>
+              <div class="dur-bar-wrap" title="Relative utterance duration">
+                <div class="dur-bar-track">
+                  <div class="dur-bar-fill badge-hc-bar" style="width: 80.1%"></div>
+                </div>
+                <span class="dur-val">29.96s</span>
+              </div>
+              <audio controls preload="metadata" src="./audio/base/01_L100_119_telecom_audits.wav" data-dur="29.96"></audio>
+              <div class="arm-actions">
+                <button type="button" class="jump-btn" onclick="jumpTail(this, 10)" title="Jump to last 10 seconds to inspect utterance ending">↻ Last 10s</button>
+                <span class="metrics-inline">WER <strong>30.48%</strong> · d<sub>tail</sub> <strong>27</strong> · Non-tail <strong>4.76%</strong></span>
+              </div>
+            </div>
+            <div class="arm-col">
+              <div class="arm-head">
+                <div>
+                  <div class="arm-title">Full-SD</div>
+                  <div class="arm-sub">100% speech + EOS CE labels</div>
+                </div>
+                <span class="badge badge-sc">Complete (SC)</span>
+              </div>
+              <div class="dur-bar-wrap" title="Relative utterance duration">
+                <div class="dur-bar-track">
+                  <div class="dur-bar-fill badge-sc-bar" style="width: 99.1%"></div>
+                </div>
+                <span class="dur-val">37.08s</span>
+              </div>
+              <audio controls preload="metadata" src="./audio/full_sd/01_L100_119_telecom_audits.wav" data-dur="37.08"></audio>
+              <div class="arm-actions">
+                <button type="button" class="jump-btn" onclick="jumpTail(this, 10)" title="Jump to last 10 seconds to inspect utterance ending">↻ Last 10s</button>
+                <span class="metrics-inline">WER <strong>3.81%</strong> · d<sub>tail</sub> <strong>0</strong> · Non-tail <strong>3.81%</strong></span>
+              </div>
+            </div>
+            <div class="arm-col arm-ours">
+              <div class="arm-head">
+                <div>
+                  <div class="arm-title">Tail-SD (Ours)</div>
+                  <div class="arm-sub">25.9% fixed-terminal CE labels</div>
+                </div>
+                <span class="badge badge-sc">Complete (SC)</span>
+              </div>
+              <div class="dur-bar-wrap" title="Relative utterance duration">
+                <div class="dur-bar-track">
+                  <div class="dur-bar-fill badge-sc-bar" style="width: 100.0%"></div>
+                </div>
+                <span class="dur-val">37.40s</span>
+              </div>
+              <audio controls preload="metadata" src="./audio/tail_sd/01_L100_119_telecom_audits.wav" data-dur="37.40"></audio>
+              <div class="arm-actions">
+                <button type="button" class="jump-btn" onclick="jumpTail(this, 10)" title="Jump to last 10 seconds to inspect utterance ending">↻ Last 10s</button>
+                <span class="metrics-inline">WER <strong>2.86%</strong> · d<sub>tail</sub> <strong>0</strong> · Non-tail <strong>2.86%</strong></span>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="sample-card" data-tags="all full_fail">
+          <div class="sample-head">
+            <div class="sample-title-row">
+              <span class="sample-num">Sample #2</span>
+              <h3>Late Devonian Extinctions</h3>
+              <span class="meta-pill">75–79 words (79w) · Seed 1</span>
+            </div>
+            <p class="sample-note">Both Base and Full-SD stop 10 words early (HC); Tail-SD completes</p>
+          </div>
+          <div class="transcript-box">
+            <div class="transcript-label">Reference Text <span class="legend-hint">(highlighted segment omitted by Base)</span></div>
+            <p class="transcript-text">Scientists have linked both extinctions to anoxic events, where seawater is deprived of oxygen on a global scale. These anoxic events may have been caused by a combination of volcanic activity, weathering due to land plants, and climate change, though the exact details are still debated. The larger of the two was the Kellwasser Event at the Frasnian-Famennian boundary (F-F, 372 Ma), about midway through the Late Devonian. &quot;Late Devonian <span class="cutoff-marker" title="Approximate point where Base terminates prematurely">▼ Base stops ~10 words early</span> <mark class="dropped-tail">mass extinction&quot; most frequently refers to this event in particular.</mark></p>
+          </div>
+          <div class="arms-grid">
+            
+            <div class="arm-col">
+              <div class="arm-head">
+                <div>
+                  <div class="arm-title">Base</div>
+                  <div class="arm-sub">Unadapted pretrained AR-TTS</div>
+                </div>
+                <span class="badge badge-hc">Premature EOS (HC)</span>
+              </div>
+              <div class="dur-bar-wrap" title="Relative utterance duration">
+                <div class="dur-bar-track">
+                  <div class="dur-bar-fill badge-hc-bar" style="width: 80.8%"></div>
+                </div>
+                <span class="dur-val">27.52s</span>
+              </div>
+              <audio controls preload="metadata" src="./audio/base/02_L75_79_anoxic_events.wav" data-dur="27.52"></audio>
+              <div class="arm-actions">
+                <button type="button" class="jump-btn" onclick="jumpTail(this, 10)" title="Jump to last 10 seconds to inspect utterance ending">↻ Last 10s</button>
+                <span class="metrics-inline">WER <strong>20.25%</strong> · d<sub>tail</sub> <strong>10</strong> · Non-tail <strong>7.59%</strong></span>
+              </div>
+            </div>
+            <div class="arm-col">
+              <div class="arm-head">
+                <div>
+                  <div class="arm-title">Full-SD</div>
+                  <div class="arm-sub">100% speech + EOS CE labels</div>
+                </div>
+                <span class="badge badge-hc">Premature EOS (HC)</span>
+              </div>
+              <div class="dur-bar-wrap" title="Relative utterance duration">
+                <div class="dur-bar-track">
+                  <div class="dur-bar-fill badge-hc-bar" style="width: 82.3%"></div>
+                </div>
+                <span class="dur-val">28.00s</span>
+              </div>
+              <audio controls preload="metadata" src="./audio/full_sd/02_L75_79_anoxic_events.wav" data-dur="28.00"></audio>
+              <div class="arm-actions">
+                <button type="button" class="jump-btn" onclick="jumpTail(this, 10)" title="Jump to last 10 seconds to inspect utterance ending">↻ Last 10s</button>
+                <span class="metrics-inline">WER <strong>20.25%</strong> · d<sub>tail</sub> <strong>10</strong> · Non-tail <strong>7.59%</strong></span>
+              </div>
+            </div>
+            <div class="arm-col arm-ours">
+              <div class="arm-head">
+                <div>
+                  <div class="arm-title">Tail-SD (Ours)</div>
+                  <div class="arm-sub">25.9% fixed-terminal CE labels</div>
+                </div>
+                <span class="badge badge-sc">Complete (SC)</span>
+              </div>
+              <div class="dur-bar-wrap" title="Relative utterance duration">
+                <div class="dur-bar-track">
+                  <div class="dur-bar-fill badge-sc-bar" style="width: 100.0%"></div>
+                </div>
+                <span class="dur-val">34.04s</span>
+              </div>
+              <audio controls preload="metadata" src="./audio/tail_sd/02_L75_79_anoxic_events.wav" data-dur="34.04"></audio>
+              <div class="arm-actions">
+                <button type="button" class="jump-btn" onclick="jumpTail(this, 10)" title="Jump to last 10 seconds to inspect utterance ending">↻ Last 10s</button>
+                <span class="metrics-inline">WER <strong>3.80%</strong> · d<sub>tail</sub> <strong>0</strong> · Non-tail <strong>3.80%</strong></span>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="sample-card" data-tags="all zero_wer">
+          <div class="sample-head">
+            <div class="sample-title-row">
+              <span class="sample-num">Sample #3</span>
+              <h3>Online Course Syllabus</h3>
+              <span class="meta-pill">70–74 words (71w) · Seed 0</span>
+            </div>
+            <p class="sample-note">Base stops 13 words early; Tail-SD completes with 0.00% WER</p>
+          </div>
+          <div class="transcript-box">
+            <div class="transcript-label">Reference Text <span class="legend-hint">(highlighted segment omitted by Base)</span></div>
+            <p class="transcript-text">The instructor offers the syllabus with their fixed requirements like any other class. Students can virtually turn their assignments in to their instructors according to deadlines. This being through via email or on the course webpage. This allows students to work at their own pace yet meet the correct deadlines. Students taking an online class have more flexibility <span class="cutoff-marker" title="Approximate point where Base terminates prematurely">▼ Base stops ~13 words early</span> <mark class="dropped-tail">in their schedules to take their classes at a time that works best.</mark></p>
+          </div>
+          <div class="arms-grid">
+            
+            <div class="arm-col">
+              <div class="arm-head">
+                <div>
+                  <div class="arm-title">Base</div>
+                  <div class="arm-sub">Unadapted pretrained AR-TTS</div>
+                </div>
+                <span class="badge badge-hc">Premature EOS (HC)</span>
+              </div>
+              <div class="dur-bar-wrap" title="Relative utterance duration">
+                <div class="dur-bar-track">
+                  <div class="dur-bar-fill badge-hc-bar" style="width: 81.8%"></div>
+                </div>
+                <span class="dur-val">22.24s</span>
+              </div>
+              <audio controls preload="metadata" src="./audio/base/03_L70_74_online_syllabus.wav" data-dur="22.24"></audio>
+              <div class="arm-actions">
+                <button type="button" class="jump-btn" onclick="jumpTail(this, 10)" title="Jump to last 10 seconds to inspect utterance ending">↻ Last 10s</button>
+                <span class="metrics-inline">WER <strong>19.72%</strong> · d<sub>tail</sub> <strong>13</strong> · Non-tail <strong>1.41%</strong></span>
+              </div>
+            </div>
+            <div class="arm-col">
+              <div class="arm-head">
+                <div>
+                  <div class="arm-title">Full-SD</div>
+                  <div class="arm-sub">100% speech + EOS CE labels</div>
+                </div>
+                <span class="badge badge-sc">Complete (SC)</span>
+              </div>
+              <div class="dur-bar-wrap" title="Relative utterance duration">
+                <div class="dur-bar-track">
+                  <div class="dur-bar-fill badge-sc-bar" style="width: 100.0%"></div>
+                </div>
+                <span class="dur-val">27.20s</span>
+              </div>
+              <audio controls preload="metadata" src="./audio/full_sd/03_L70_74_online_syllabus.wav" data-dur="27.20"></audio>
+              <div class="arm-actions">
+                <button type="button" class="jump-btn" onclick="jumpTail(this, 10)" title="Jump to last 10 seconds to inspect utterance ending">↻ Last 10s</button>
+                <span class="metrics-inline">WER <strong>4.23%</strong> · d<sub>tail</sub> <strong>0</strong> · Non-tail <strong>4.23%</strong></span>
+              </div>
+            </div>
+            <div class="arm-col arm-ours">
+              <div class="arm-head">
+                <div>
+                  <div class="arm-title">Tail-SD (Ours)</div>
+                  <div class="arm-sub">25.9% fixed-terminal CE labels</div>
+                </div>
+                <span class="badge badge-sc">Complete (SC)</span>
+              </div>
+              <div class="dur-bar-wrap" title="Relative utterance duration">
+                <div class="dur-bar-track">
+                  <div class="dur-bar-fill badge-sc-bar" style="width: 91.8%"></div>
+                </div>
+                <span class="dur-val">24.96s</span>
+              </div>
+              <audio controls preload="metadata" src="./audio/tail_sd/03_L70_74_online_syllabus.wav" data-dur="24.96"></audio>
+              <div class="arm-actions">
+                <button type="button" class="jump-btn" onclick="jumpTail(this, 10)" title="Jump to last 10 seconds to inspect utterance ending">↻ Last 10s</button>
+                <span class="metrics-inline">WER <strong>0.00%</strong> · d<sub>tail</sub> <strong>0</strong> · Non-tail <strong>0.00%</strong></span>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="sample-card" data-tags="all">
+          <div class="sample-head">
+            <div class="sample-title-row">
+              <span class="sample-num">Sample #4</span>
+              <h3>Minyan and Shiva</h3>
+              <span class="meta-pill">75–79 words (78w) · Seed 0</span>
+            </div>
+            <p class="sample-note">Base stops 19 words early; Tail-SD completes (1.28% WER)</p>
+          </div>
+          <div class="transcript-box">
+            <div class="transcript-label">Reference Text <span class="legend-hint">(highlighted segment omitted by Base)</span></div>
+            <p class="transcript-text">Often in Conservative, Reconstructionist, or Reform communities, a minyan is composed of a mix of ten or more adult men and women. During shiva, a minyan will gather at the home of those in mourning for services. The services are similar to those held at a synagogue. During shiva, however, certain prayers or verses are either added or omitted. <span class="cutoff-marker" title="Approximate point where Base terminates prematurely">▼ Base stops ~19 words early</span> <mark class="dropped-tail">During the days that the Torah is read in a synagogue, it is likewise read at the shiva home.</mark></p>
+          </div>
+          <div class="arms-grid">
+            
+            <div class="arm-col">
+              <div class="arm-head">
+                <div>
+                  <div class="arm-title">Base</div>
+                  <div class="arm-sub">Unadapted pretrained AR-TTS</div>
+                </div>
+                <span class="badge badge-hc">Premature EOS (HC)</span>
+              </div>
+              <div class="dur-bar-wrap" title="Relative utterance duration">
+                <div class="dur-bar-track">
+                  <div class="dur-bar-fill badge-hc-bar" style="width: 87.7%"></div>
+                </div>
+                <span class="dur-val">22.52s</span>
+              </div>
+              <audio controls preload="metadata" src="./audio/base/04_L75_79_minyan_shiva.wav" data-dur="22.52"></audio>
+              <div class="arm-actions">
+                <button type="button" class="jump-btn" onclick="jumpTail(this, 10)" title="Jump to last 10 seconds to inspect utterance ending">↻ Last 10s</button>
+                <span class="metrics-inline">WER <strong>24.36%</strong> · d<sub>tail</sub> <strong>19</strong> · Non-tail <strong>0.00%</strong></span>
+              </div>
+            </div>
+            <div class="arm-col">
+              <div class="arm-head">
+                <div>
+                  <div class="arm-title">Full-SD</div>
+                  <div class="arm-sub">100% speech + EOS CE labels</div>
+                </div>
+                <span class="badge badge-sc">Complete (SC)</span>
+              </div>
+              <div class="dur-bar-wrap" title="Relative utterance duration">
+                <div class="dur-bar-track">
+                  <div class="dur-bar-fill badge-sc-bar" style="width: 100.0%"></div>
+                </div>
+                <span class="dur-val">25.68s</span>
+              </div>
+              <audio controls preload="metadata" src="./audio/full_sd/04_L75_79_minyan_shiva.wav" data-dur="25.68"></audio>
+              <div class="arm-actions">
+                <button type="button" class="jump-btn" onclick="jumpTail(this, 10)" title="Jump to last 10 seconds to inspect utterance ending">↻ Last 10s</button>
+                <span class="metrics-inline">WER <strong>2.56%</strong> · d<sub>tail</sub> <strong>0</strong> · Non-tail <strong>2.56%</strong></span>
+              </div>
+            </div>
+            <div class="arm-col arm-ours">
+              <div class="arm-head">
+                <div>
+                  <div class="arm-title">Tail-SD (Ours)</div>
+                  <div class="arm-sub">25.9% fixed-terminal CE labels</div>
+                </div>
+                <span class="badge badge-sc">Complete (SC)</span>
+              </div>
+              <div class="dur-bar-wrap" title="Relative utterance duration">
+                <div class="dur-bar-track">
+                  <div class="dur-bar-fill badge-sc-bar" style="width: 97.5%"></div>
+                </div>
+                <span class="dur-val">25.04s</span>
+              </div>
+              <audio controls preload="metadata" src="./audio/tail_sd/04_L75_79_minyan_shiva.wav" data-dur="25.04"></audio>
+              <div class="arm-actions">
+                <button type="button" class="jump-btn" onclick="jumpTail(this, 10)" title="Jump to last 10 seconds to inspect utterance ending">↻ Last 10s</button>
+                <span class="metrics-inline">WER <strong>1.28%</strong> · d<sub>tail</sub> <strong>0</strong> · Non-tail <strong>1.28%</strong></span>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="sample-card" data-tags="all">
+          <div class="sample-head">
+            <div class="sample-title-row">
+              <span class="sample-num">Sample #5</span>
+              <h3>Beryllium and Minerals</h3>
+              <span class="meta-pill">70–74 words (71w) · Seed 0</span>
+            </div>
+            <p class="sample-note">Base stops 15 words early; Tail-SD matches Full-SD completion</p>
+          </div>
+          <div class="transcript-box">
+            <div class="transcript-label">Reference Text <span class="legend-hint">(highlighted segment omitted by Base)</span></div>
+            <p class="transcript-text">It is a divalent element that occurs naturally only in combination with other elements to form minerals. Gemstones high in beryllium include beryl (aquamarine, emerald, red beryl) and chrysoberyl. It is a relatively rare element in the universe, usually occurring as a product of the spallation of larger atomic nuclei that have collided with cosmic rays. <span class="cutoff-marker" title="Approximate point where Base terminates prematurely">▼ Base stops ~15 words early</span> <mark class="dropped-tail">Within the cores of stars, beryllium is depleted as it is fused into heavier elements.</mark></p>
+          </div>
+          <div class="arms-grid">
+            
+            <div class="arm-col">
+              <div class="arm-head">
+                <div>
+                  <div class="arm-title">Base</div>
+                  <div class="arm-sub">Unadapted pretrained AR-TTS</div>
+                </div>
+                <span class="badge badge-hc">Premature EOS (HC)</span>
+              </div>
+              <div class="dur-bar-wrap" title="Relative utterance duration">
+                <div class="dur-bar-track">
+                  <div class="dur-bar-fill badge-hc-bar" style="width: 82.9%"></div>
+                </div>
+                <span class="dur-val">25.20s</span>
+              </div>
+              <audio controls preload="metadata" src="./audio/base/05_L70_74_beryllium_element.wav" data-dur="25.20"></audio>
+              <div class="arm-actions">
+                <button type="button" class="jump-btn" onclick="jumpTail(this, 10)" title="Jump to last 10 seconds to inspect utterance ending">↻ Last 10s</button>
+                <span class="metrics-inline">WER <strong>22.54%</strong> · d<sub>tail</sub> <strong>15</strong> · Non-tail <strong>1.41%</strong></span>
+              </div>
+            </div>
+            <div class="arm-col">
+              <div class="arm-head">
+                <div>
+                  <div class="arm-title">Full-SD</div>
+                  <div class="arm-sub">100% speech + EOS CE labels</div>
+                </div>
+                <span class="badge badge-sc">Complete (SC)</span>
+              </div>
+              <div class="dur-bar-wrap" title="Relative utterance duration">
+                <div class="dur-bar-track">
+                  <div class="dur-bar-fill badge-sc-bar" style="width: 96.7%"></div>
+                </div>
+                <span class="dur-val">29.40s</span>
+              </div>
+              <audio controls preload="metadata" src="./audio/full_sd/05_L70_74_beryllium_element.wav" data-dur="29.40"></audio>
+              <div class="arm-actions">
+                <button type="button" class="jump-btn" onclick="jumpTail(this, 10)" title="Jump to last 10 seconds to inspect utterance ending">↻ Last 10s</button>
+                <span class="metrics-inline">WER <strong>0.00%</strong> · d<sub>tail</sub> <strong>0</strong> · Non-tail <strong>0.00%</strong></span>
+              </div>
+            </div>
+            <div class="arm-col arm-ours">
+              <div class="arm-head">
+                <div>
+                  <div class="arm-title">Tail-SD (Ours)</div>
+                  <div class="arm-sub">25.9% fixed-terminal CE labels</div>
+                </div>
+                <span class="badge badge-sc">Complete (SC)</span>
+              </div>
+              <div class="dur-bar-wrap" title="Relative utterance duration">
+                <div class="dur-bar-track">
+                  <div class="dur-bar-fill badge-sc-bar" style="width: 100.0%"></div>
+                </div>
+                <span class="dur-val">30.40s</span>
+              </div>
+              <audio controls preload="metadata" src="./audio/tail_sd/05_L70_74_beryllium_element.wav" data-dur="30.40"></audio>
+              <div class="arm-actions">
+                <button type="button" class="jump-btn" onclick="jumpTail(this, 10)" title="Jump to last 10 seconds to inspect utterance ending">↻ Last 10s</button>
+                <span class="metrics-inline">WER <strong>1.41%</strong> · d<sub>tail</sub> <strong>0</strong> · Non-tail <strong>1.41%</strong></span>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="sample-card" data-tags="all full_fail">
+          <div class="sample-head">
+            <div class="sample-title-row">
+              <span class="sample-num">Sample #6</span>
+              <h3>Academic Semesters</h3>
+              <span class="meta-pill">60–64 words (64w) · Seed 1</span>
+            </div>
+            <p class="sample-note">Both Base and Full-SD stop 13 words early (HC); Tail-SD completes</p>
+          </div>
+          <div class="transcript-box">
+            <div class="transcript-label">Reference Text <span class="legend-hint">(highlighted segment omitted by Base)</span></div>
+            <p class="transcript-text">Other schools break the year into two main semesters, a first (typically August through December) and a second semester (January through May). Each of these main semesters may be split in half by mid-term exams, and each of the halves is referred to as a quarter (or term in some countries). <span class="cutoff-marker" title="Approximate point where Base terminates prematurely">▼ Base stops ~13 words early</span> <mark class="dropped-tail">There may also be a voluntary summer session or a short January session.</mark></p>
+          </div>
+          <div class="arms-grid">
+            
+            <div class="arm-col">
+              <div class="arm-head">
+                <div>
+                  <div class="arm-title">Base</div>
+                  <div class="arm-sub">Unadapted pretrained AR-TTS</div>
+                </div>
+                <span class="badge badge-hc">Premature EOS (HC)</span>
+              </div>
+              <div class="dur-bar-wrap" title="Relative utterance duration">
+                <div class="dur-bar-track">
+                  <div class="dur-bar-fill badge-hc-bar" style="width: 88.4%"></div>
+                </div>
+                <span class="dur-val">22.24s</span>
+              </div>
+              <audio controls preload="metadata" src="./audio/base/06_L60_64_school_semesters.wav" data-dur="22.24"></audio>
+              <div class="arm-actions">
+                <button type="button" class="jump-btn" onclick="jumpTail(this, 10)" title="Jump to last 10 seconds to inspect utterance ending">↻ Last 10s</button>
+                <span class="metrics-inline">WER <strong>21.88%</strong> · d<sub>tail</sub> <strong>13</strong> · Non-tail <strong>1.56%</strong></span>
+              </div>
+            </div>
+            <div class="arm-col">
+              <div class="arm-head">
+                <div>
+                  <div class="arm-title">Full-SD</div>
+                  <div class="arm-sub">100% speech + EOS CE labels</div>
+                </div>
+                <span class="badge badge-hc">Premature EOS (HC)</span>
+              </div>
+              <div class="dur-bar-wrap" title="Relative utterance duration">
+                <div class="dur-bar-track">
+                  <div class="dur-bar-fill badge-hc-bar" style="width: 85.2%"></div>
+                </div>
+                <span class="dur-val">21.44s</span>
+              </div>
+              <audio controls preload="metadata" src="./audio/full_sd/06_L60_64_school_semesters.wav" data-dur="21.44"></audio>
+              <div class="arm-actions">
+                <button type="button" class="jump-btn" onclick="jumpTail(this, 10)" title="Jump to last 10 seconds to inspect utterance ending">↻ Last 10s</button>
+                <span class="metrics-inline">WER <strong>21.88%</strong> · d<sub>tail</sub> <strong>13</strong> · Non-tail <strong>1.56%</strong></span>
+              </div>
+            </div>
+            <div class="arm-col arm-ours">
+              <div class="arm-head">
+                <div>
+                  <div class="arm-title">Tail-SD (Ours)</div>
+                  <div class="arm-sub">25.9% fixed-terminal CE labels</div>
+                </div>
+                <span class="badge badge-sc">Complete (SC)</span>
+              </div>
+              <div class="dur-bar-wrap" title="Relative utterance duration">
+                <div class="dur-bar-track">
+                  <div class="dur-bar-fill badge-sc-bar" style="width: 100.0%"></div>
+                </div>
+                <span class="dur-val">25.16s</span>
+              </div>
+              <audio controls preload="metadata" src="./audio/tail_sd/06_L60_64_school_semesters.wav" data-dur="25.16"></audio>
+              <div class="arm-actions">
+                <button type="button" class="jump-btn" onclick="jumpTail(this, 10)" title="Jump to last 10 seconds to inspect utterance ending">↻ Last 10s</button>
+                <span class="metrics-inline">WER <strong>1.56%</strong> · d<sub>tail</sub> <strong>0</strong> · Non-tail <strong>1.56%</strong></span>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="sample-card" data-tags="all full_fail long">
+          <div class="sample-head">
+            <div class="sample-title-row">
+              <span class="sample-num">Sample #7</span>
+              <h3>Sydney Geography</h3>
+              <span class="meta-pill">100–119 words (102w) · Seed 1</span>
+            </div>
+            <p class="sample-note">Long-form 102w · Base early-stops (20w), Full-SD fails mid-clip, Tail-SD completes</p>
+          </div>
+          <div class="transcript-box">
+            <div class="transcript-label">Reference Text <span class="legend-hint">(highlighted segment omitted by Base)</span></div>
+            <p class="transcript-text">Sydney spans two geographic regions. The Cumberland Plain lies to the south and west of the Harbour and is relatively flat. The Hornsby Plateau is located to the north and is dissected by steep valleys. The flat areas of the south were the first to be developed; it was not until the construction of the Sydney Harbour Bridge that the northern reaches became more heavily populated. Seventy surf beaches can be found along its coastline, with Bondi Beach being the most famous. <span class="cutoff-marker" title="Approximate point where Base terminates prematurely">▼ Base stops ~20 words early</span> <mark class="dropped-tail">The Nepean River wraps around the western edge of the city and becomes the Hawkesbury River before reaching Broken Bay.</mark></p>
+          </div>
+          <div class="arms-grid">
+            
+            <div class="arm-col">
+              <div class="arm-head">
+                <div>
+                  <div class="arm-title">Base</div>
+                  <div class="arm-sub">Unadapted pretrained AR-TTS</div>
+                </div>
+                <span class="badge badge-hc">Premature EOS (HC)</span>
+              </div>
+              <div class="dur-bar-wrap" title="Relative utterance duration">
+                <div class="dur-bar-track">
+                  <div class="dur-bar-fill badge-hc-bar" style="width: 79.9%"></div>
+                </div>
+                <span class="dur-val">29.44s</span>
+              </div>
+              <audio controls preload="metadata" src="./audio/base/07_L100_119_sydney_geography.wav" data-dur="29.44"></audio>
+              <div class="arm-actions">
+                <button type="button" class="jump-btn" onclick="jumpTail(this, 10)" title="Jump to last 10 seconds to inspect utterance ending">↻ Last 10s</button>
+                <span class="metrics-inline">WER <strong>19.61%</strong> · d<sub>tail</sub> <strong>20</strong> · Non-tail <strong>0.00%</strong></span>
+              </div>
+            </div>
+            <div class="arm-col">
+              <div class="arm-head">
+                <div>
+                  <div class="arm-title">Full-SD</div>
+                  <div class="arm-sub">100% speech + EOS CE labels</div>
+                </div>
+                <span class="badge badge-fail">Non-EOS Failure</span>
+              </div>
+              <div class="dur-bar-wrap" title="Relative utterance duration">
+                <div class="dur-bar-track">
+                  <div class="dur-bar-fill badge-fail-bar" style="width: 84.1%"></div>
+                </div>
+                <span class="dur-val">31.00s</span>
+              </div>
+              <audio controls preload="metadata" src="./audio/full_sd/07_L100_119_sydney_geography.wav" data-dur="31.00"></audio>
+              <div class="arm-actions">
+                <button type="button" class="jump-btn" onclick="jumpTail(this, 10)" title="Jump to last 10 seconds to inspect utterance ending">↻ Last 10s</button>
+                <span class="metrics-inline">WER <strong>16.67%</strong> · d<sub>tail</sub> <strong>0</strong> · Non-tail <strong>16.67%</strong></span>
+              </div>
+            </div>
+            <div class="arm-col arm-ours">
+              <div class="arm-head">
+                <div>
+                  <div class="arm-title">Tail-SD (Ours)</div>
+                  <div class="arm-sub">25.9% fixed-terminal CE labels</div>
+                </div>
+                <span class="badge badge-sc">Complete (SC)</span>
+              </div>
+              <div class="dur-bar-wrap" title="Relative utterance duration">
+                <div class="dur-bar-track">
+                  <div class="dur-bar-fill badge-sc-bar" style="width: 100.0%"></div>
+                </div>
+                <span class="dur-val">36.84s</span>
+              </div>
+              <audio controls preload="metadata" src="./audio/tail_sd/07_L100_119_sydney_geography.wav" data-dur="36.84"></audio>
+              <div class="arm-actions">
+                <button type="button" class="jump-btn" onclick="jumpTail(this, 10)" title="Jump to last 10 seconds to inspect utterance ending">↻ Last 10s</button>
+                <span class="metrics-inline">WER <strong>1.96%</strong> · d<sub>tail</sub> <strong>0</strong> · Non-tail <strong>1.96%</strong></span>
+              </div>
+            </div>
+          </div>
+        </article>
+    </main>
+
+    <footer>
+      All 21 audio files are uncompressed 24 kHz mono PCM WAV directly from the frozen Table I evaluation outputs (zero post-processing or loudness alteration). Transcripts are public English Wikipedia passages from the held-out evaluation split.
+    </footer>
+  </div>
+
+  <script>
+    const audios = Array.from(document.querySelectorAll('audio'));
+    audios.forEach(a => {
+      a.addEventListener('play', () => {
+        audios.forEach(other => {
+          if (other !== a && !other.paused) other.pause();
+        });
+      });
+    });
+
+    function jumpTail(btn, secondsFromEnd) {
+      const col = btn.closest('.arm-col');
+      const audio = col ? col.querySelector('audio') : null;
+      if (!audio) return;
+      const seekAndPlay = () => {
+        const dur = isFinite(audio.duration) && audio.duration > 0
+          ? audio.duration
+          : parseFloat(audio.dataset.dur || '0');
+        audio.currentTime = Math.max(0, dur - secondsFromEnd);
+        audio.play().catch(() => {});
+      };
+      if (audio.readyState >= 1) {
+        seekAndPlay();
+      } else {
+        audio.addEventListener('loadedmetadata', seekAndPlay, { once: true });
+        audio.load();
+      }
+    }
+
+    const buttons = Array.from(document.querySelectorAll('.filter-btn'));
+    const cards = Array.from(document.querySelectorAll('.sample-card'));
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        buttons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const filter = btn.dataset.filter;
+        cards.forEach(card => {
+          const tags = (card.dataset.tags || '').split(' ');
+          card.classList.toggle('hidden', filter !== 'all' && !tags.includes(filter));
+        });
+      });
+    });
+  </script>
+</body>
+</html>
