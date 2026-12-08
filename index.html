@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231b3b6f'/%3E%3Crect x='6' y='13' width='3' height='6' rx='1.5' fill='%23ffffff'/%3E%3Crect x='11.5' y='9' width='3' height='14' rx='1.5' fill='%23ffffff'/%3E%3Crect x='17' y='6' width='3' height='20' rx='1.5' fill='%236ee7b7'/%3E%3Crect x='22.5' y='10' width='3' height='12' rx='1.5' fill='%236ee7b7'/%3E%3C/svg%3E" />
   <title>Tail-SD Audio Gallery — ICASSP 2027 #8272</title>
   <style>
     :root {
@@ -713,6 +714,89 @@
       color: var(--emerald);
     }
 
+    /* Collapsible Protocol & Breakdown Drawer */
+    details.protocol-drawer {
+      margin-top: 28px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    details.protocol-drawer summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 13px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--indigo);
+      background: #f8f9fc;
+      user-select: none;
+    }
+    details.protocol-drawer summary::-webkit-details-marker { display: none; }
+    details.protocol-drawer summary .drawer-hint {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    details.protocol-drawer[open] summary {
+      border-bottom: 1px solid var(--line);
+    }
+    .drawer-body {
+      padding: 16px 20px 18px;
+      font-size: 12.8px;
+      color: var(--ink-soft);
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 20px;
+    }
+    @media (max-width: 900px) {
+      .drawer-body { grid-template-columns: 1fr; }
+    }
+    .drawer-col h3 {
+      margin: 0 0 8px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--indigo);
+    }
+    .drawer-list {
+      margin: 0 0 12px;
+      padding-left: 17px;
+      line-height: 1.55;
+    }
+    .drawer-list li {
+      margin-bottom: 5px;
+    }
+    .bin-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.8px;
+      font-variant-numeric: tabular-nums;
+    }
+    .bin-table th, .bin-table td {
+      padding: 3.5px 6px;
+      border-bottom: 1px solid #efebe2;
+      text-align: right;
+      white-space: nowrap;
+    }
+    .bin-table th:first-child, .bin-table td:first-child {
+      text-align: left;
+      font-family: var(--mono);
+    }
+    .bin-table th {
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .bin-table td.win {
+      font-weight: 700;
+      color: var(--emerald);
+      background: var(--emerald-soft);
+    }
     footer {
       margin-top: 40px;
       padding-top: 18px;
@@ -2028,6 +2112,57 @@
         </article>
       </section>
     </main>
+
+    <details class="protocol-drawer">
+      <summary>
+        <span>Cross-Family Protocol &amp; Full 10-Bin Breakdown (GLM-TTS · Llama-1.5B, 4,000 Paths)</span>
+        <span class="drawer-hint">Click to expand verification details ▾</span>
+      </summary>
+      <div class="drawer-body">
+        <div class="drawer-col">
+          <h3>Frozen Cross-Family Protocol (Sec. 3.4 Recipe)</h3>
+          <ul class="drawer-list">
+            <li><strong>Independent backbone:</strong> 28-layer Llama-1.5B (RoPE max 8,192) + 25 Hz 1D Whisper-VQ discrete speech tokens + explicit audio EOS + Flow vocoder.</li>
+            <li><strong>Zero-overlap training bank:</strong> Sampled from a disjoint 75–100 word English Wikipedia pool (zero overlap with eval across source ID, article ID, raw text hash, and normalized text hash), matching Sec. 3.4 quotas: 58 Termination + 65 Content = 123 sources (P90 quality gate ≤ 0.1354).</li>
+            <li><strong>Matched adaptation budget:</strong> Exact 22,934 / 88,510 = <strong>25.91%</strong> active CE labels for both Tail-SD and Random-PR (21.71% Termination + EOS; 29.91% Content, no EOS). All arms run 492 LoRA updates (r=8, α=16, 196 projections) from the identical step-0 adapter initialization and record order with zero frozen-weight changes and no LR retuning.</li>
+            <li><strong>Identical frozen evaluator:</strong> Same 500-source × 2-seed English Wikipedia panel as Table I (1,000 paths/arm, 4,000 total, 0 invalid), Whisper large-v3 (≤20.0 s silence-aware chunking), 10,000 paired source-cluster bootstrap resamples.</li>
+          </ul>
+          <h3>Paired Source-Cluster Bootstrap 95% CIs (10k Resamples)</h3>
+          <table class="bin-table">
+            <thead>
+              <tr><th>Contrast</th><th>ΔSC (pp)</th><th>ΔPath HC</th><th>Both-SC ΔWER</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Tail-SD − Base</td><td class="win">+13.9 [+10.7, +17.0]</td><td class="win">−5.8 [−8.2, −3.4]</td><td>−0.45 [−1.11, +0.18]</td></tr>
+              <tr><td>Tail-SD − Random-PR</td><td class="win">+10.9 [+7.8, +14.0]</td><td class="win">−4.5 [−7.1, −1.9]</td><td>−0.20 [−0.97, +0.54]</td></tr>
+              <tr><td>Tail-SD − Full-SD</td><td class="win">+5.2 [+2.1, +8.3]</td><td>−1.6 [−4.1, +0.9]</td><td class="win">−0.66 [−1.41, −0.00]</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="drawer-col">
+          <h3>GLM-TTS Strict Completion (SC %) Across All 10 Length Bins</h3>
+          <table class="bin-table">
+            <thead>
+              <tr><th>Length Bin (50×2)</th><th>Base</th><th>Random-PR</th><th>Full-SD</th><th>Tail-SD</th><th>vs. Base</th><th>vs. Full</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>40–44w</td><td>89.0%</td><td>91.0%</td><td>94.0%</td><td class="win">95.0%</td><td>+6.0</td><td>+1.0</td></tr>
+              <tr><td>45–49w</td><td>73.0%</td><td>79.0%</td><td>78.0%</td><td class="win">82.0%</td><td>+9.0</td><td>+4.0</td></tr>
+              <tr><td>50–54w</td><td>63.0%</td><td>60.0%</td><td>62.0%</td><td class="win">76.0%</td><td>+13.0</td><td>+14.0</td></tr>
+              <tr><td>55–59w</td><td>48.0%</td><td>54.0%</td><td>53.0%</td><td class="win">63.0%</td><td>+15.0</td><td>+10.0</td></tr>
+              <tr><td>60–64w</td><td>38.0%</td><td>43.0%</td><td>45.0%</td><td class="win">56.0%</td><td>+18.0</td><td>+11.0</td></tr>
+              <tr><td>65–69w</td><td>35.0%</td><td>34.0%</td><td>49.0%</td><td class="win">50.0%</td><td>+15.0</td><td>+1.0</td></tr>
+              <tr><td>70–74w</td><td>26.0%</td><td>24.0%</td><td>40.0%</td><td class="win">41.0%</td><td>+15.0</td><td>+1.0</td></tr>
+              <tr><td>75–79w</td><td>12.0%</td><td>20.0%</td><td>28.0%</td><td>26.0%</td><td>+14.0</td><td>−2.0</td></tr>
+              <tr><td>100–119w</td><td>8.0%</td><td>10.0%</td><td>28.0%</td><td class="win">33.0%</td><td>+25.0</td><td>+5.0</td></tr>
+              <tr><td>160–180w</td><td>4.0%</td><td>11.0%</td><td>6.0%</td><td class="win">13.0%</td><td>+9.0</td><td>+7.0</td></tr>
+            </tbody>
+          </table>
+          <p class="exec-foot">Tail-SD outperforms Base in <strong>10/10</strong> length bins and Full-SD in <strong>9/10</strong> bins. Trade-off disclosure: 4,096-token cap hits rise from 1.0% (Base) and 2.0% (Full-SD) to 2.7% (Tail-SD); overall non-tail error rate is 16.15% vs. 15.17% (Base) and 16.81% (Full-SD).</p>
+        </div>
+      </div>
+    </details>
 
     <footer>
       <strong>Audio &amp; Scope Note:</strong> All 30 audio files (9 GLM-TTS + 21 Fun-CosyVoice3-0.5B) are uncompressed 24 kHz mono 16-bit PCM WAV directly from the frozen held-out evaluation outputs with zero post-processing or loudness alteration. Transcripts are public English Wikipedia passages from the held-out evaluation split; waveforms display real per-file RMS amplitude envelopes aligned to each triplet's longest utterance. Ultra-long 160–180 word single-shot inputs remain difficult across systems (2.0% SC on CV3 Table I; 4.0% → 13.0% SC on GLM-TTS).
